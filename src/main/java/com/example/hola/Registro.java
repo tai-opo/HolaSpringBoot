@@ -1,4 +1,4 @@
-package com.example.hola.model;
+package com.example.hola;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;

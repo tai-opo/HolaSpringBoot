@@ -1,7 +1,5 @@
-package com.example.hola.controller;
+package com.example.hola;
 
-import com.example.hola.model.Registro;
-import com.example.hola.repository.RegistroRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

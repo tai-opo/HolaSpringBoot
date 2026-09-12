@@ -1,6 +1,5 @@
-package com.example.hola.repository;
+package com.example.hola;
 
-import com.example.hola.model.Registro;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
