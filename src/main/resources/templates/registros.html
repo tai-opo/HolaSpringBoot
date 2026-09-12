@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Registros</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        table { width: 50%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        form { margin-top: 20px; }
+        input[type="text"] { padding: 6px; width: 200px; }
+        button { padding: 6px 12px; background-color: #007BFF; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <h1>Listado de Registros</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="reg : ${registros}">
+                <td th:text="${reg.id}">1</td>
+                <td th:text="${reg.nombre}">Ejemplo</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(registros)}">
+                <td colspan="2" style="text-align: center;">No hay registros disponibles.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Añadir Nuevo Registro</h2>
+    <form action="#" th:action="@{/registros}" th:object="${nuevoRegistro}" method="post">
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" th:field="*{nombre}" required />
+        <button type="submit">Guardar</button>
+    </form>
+
+</body>
+</html>
