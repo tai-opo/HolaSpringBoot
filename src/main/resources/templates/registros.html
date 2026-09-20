@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <title>Gestión de Registros</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { font-family: Arial, sans-serif; margin: 40px; }
         table { width: 50%; border-collapse: collapse; margin-top: 20px; }
@@ -22,25 +26,43 @@
         <thead>
             <tr>
                 <th>ID</th>
+                <th>Avatar</th>
                 <th>Nombre</th>
+                <th>Email</th>
             </tr>
         </thead>
         <tbody>
             <tr th:each="reg : ${registros}">
                 <td th:text="${reg.id}">1</td>
+                <td>
+                    <img th:src="${reg.avatar}" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" class="w-8 h-8 rounded-full object-cover" alt="Avatar">
+                </td>
                 <td th:text="${reg.nombre}">Ejemplo</td>
+                <td th:text="${reg.email}">correo@example.com</td>
             </tr>
             <tr th:if="${#lists.isEmpty(registros)}">
-                <td colspan="2" style="text-align: center;">No hay registros disponibles.</td>
+                <td colspan="4" style="text-align: center;">No hay registros disponibles.</td>
             </tr>
         </tbody>
     </table>
 
     <h2>Añadir Nuevo Registro</h2>
-    <form action="#" th:action="@{/registros}" th:object="${nuevoRegistro}" method="post">
-        <label for="nombre">Nombre:</label>
-        <input type="text" id="nombre" th:field="*{nombre}" required />
-        <button type="submit">Guardar</button>
+    <form action="#" th:action="@{/registros}" th:object="${nuevoRegistro}" method="post" style="display: flex; flex-direction: column; gap: 10px; max-width: 300px;">
+        <div>
+            <label for="nombre">Nombre:</label><br>
+            <input type="text" id="nombre" th:field="*{nombre}" required />
+        </div>
+        <div>
+            <label for="email">Email:</label><br>
+            <input type="text" id="email" th:field="*{email}" required />
+        </div>
+        <div>
+            <label for="avatar">Avatar URL:</label><br>
+            <input type="text" id="avatar" th:field="*{avatar}" />
+        </div>
+        <div>
+            <button type="submit">Guardar</button>
+        </div>
     </form>
     <a href="/"><button>Ir a registros</button></a>
 </body>

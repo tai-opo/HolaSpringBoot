@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProfitPulse - Orders</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans antialiased">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- 1. SIDEBAR IZQUIERDO -->
+        <div th:replace="admin/fragments/sidebar :: sidebar('orders')"></div>
+
+        <!-- 2. PANEL CENTRAL (Contenido Principal) -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            
+            <!-- Header superior -->
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between">
+                <h1 class="text-2xl font-bold text-slate-800">Orders</h1>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                            <i class="fa-solid fa-search text-slate-400 text-sm"></i>
+                        </span>
+                        <input type="text" placeholder="Search orders..." class="pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent w-64">
+                    </div>
+                    <div class="flex items-center gap-3 border-l pl-4 border-slate-200">
+                        <img class="w-9 h-9 rounded-full object-cover" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=faces" alt="Admin Avatar">
+                        <span class="text-sm font-semibold text-slate-700 hidden sm:inline">Admin User</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Contenido de Órdenes -->
+            <div class="p-8 flex-1">
+                
+                <!-- Barra de filtros -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select class="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option>Any status</option>
+                            <option>Paid</option>
+                            <option>Delivered</option>
+                            <option>Completed</option>
+                        </select>
+                        <select class="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option>$100 - $1500</option>
+                            <option>$0 - $100</option>
+                            <option>$1500+</option>
+                        </select>
+                        <select class="px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option>Sort by Date</option>
+                            <option>Sort by Amount</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm">
+                            <i class="fa-solid fa-plus mr-2"></i> New Order
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabla de datos -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3 px-4 w-10 text-center"><input type="checkbox" class="rounded border-slate-300"></th>
+                                    <th class="py-3 px-4">Order</th>
+                                    <th class="py-3 px-4">Customer</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4">Total</th>
+                                    <th class="py-3 px-4">Date</th>
+                                    <th class="py-3 px-4 text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-sm text-slate-600">
+                                <!-- Iteración con Thymeleaf (Ejemplo estático con fallback/estructura Thymeleaf) -->
+                                <tr th:each="order : ${orders}" class="hover:bg-slate-50/80 transition-colors">
+                                    <td class="py-4 px-4 text-center"><input type="checkbox" class="rounded border-slate-300"></td>
+                                    <td class="py-4 px-4 font-semibold text-slate-800" th:text="${order.id}">#390561</td>
+                                    <td class="py-4 px-4 flex items-center gap-3">
+                                        <img class="w-8 h-8 rounded-full object-cover" th:src="${order.customerAvatar}" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces" alt="Customer">
+                                        <span class="font-medium text-slate-700" th:text="${order.customerName}">James Miller</span>
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        <span th:text="${order.status}" 
+                                              th:classappend="${order.status == 'Paid' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : (order.status == 'Delivered' ? 'bg-blue-50 text-blue-600 border-blue-200' : 'bg-amber-50 text-amber-600 border-amber-200')}"
+                                              class="px-2.5 py-1 rounded-full text-xs font-semibold border inline-block">
+                                            Paid
+                                        </span>
+                                    </td>
+                                    <td class="py-4 px-4 font-semibold text-slate-800" th:text="${order.total}">$780.00</td>
+                                    <td class="py-4 px-4 text-slate-500" th:text="${order.date}">Sep 18, 2026</td>
+                                    <td class="py-4 px-4 text-center">
+                                        <button class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- Fila estática de respaldo si no hay datos de Thymeleaf -->
+                                <th:block th:if="${orders == null}">
+                                    <tr class="hover:bg-slate-50/80 transition-colors bg-indigo-50/30">
+                                        <td class="py-4 px-4 text-center"><input type="checkbox" class="rounded border-slate-300" checked></td>
+                                        <td class="py-4 px-4 font-semibold text-slate-800">#390561</td>
+                                        <td class="py-4 px-4 flex items-center gap-3">
+                                            <img class="w-8 h-8 rounded-full object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces" alt="Customer">
+                                            <span class="font-medium text-slate-700">James Miller</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-600 border-emerald-200 inline-block">Paid</span>
+                                        </td>
+                                        <td class="py-4 px-4 font-semibold text-slate-800">$780.00</td>
+                                        <td class="py-4 px-4 text-slate-500">Sep 18, 2026</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <button class="text-slate-400 hover:text-slate-600 p-1 rounded-lg"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/80 transition-colors">
+                                        <td class="py-4 px-4 text-center"><input type="checkbox" class="rounded border-slate-300"></td>
+                                        <td class="py-4 px-4 font-semibold text-slate-800">#390562</td>
+                                        <td class="py-4 px-4 flex items-center gap-3">
+                                            <img class="w-8 h-8 rounded-full object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop&crop=faces" alt="Customer">
+                                            <span class="font-medium text-slate-700">Sarah Connor</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-blue-50 text-blue-600 border-blue-200 inline-block">Delivered</span>
+                                        </td>
+                                        <td class="py-4 px-4 font-semibold text-slate-800">$450.00</td>
+                                        <td class="py-4 px-4 text-slate-500">Sep 17, 2026</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <button class="text-slate-400 hover:text-slate-600 p-1 rounded-lg"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/80 transition-colors">
+                                        <td class="py-4 px-4 text-center"><input type="checkbox" class="rounded border-slate-300"></td>
+                                        <td class="py-4 px-4 font-semibold text-slate-800">#390563</td>
+                                        <td class="py-4 px-4 flex items-center gap-3">
+                                            <img class="w-8 h-8 rounded-full object-cover" src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=faces" alt="Customer">
+                                            <span class="font-medium text-slate-700">Robert Fox</span>
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-50 text-amber-600 border-amber-200 inline-block">Pending</span>
+                                        </td>
+                                        <td class="py-4 px-4 font-semibold text-slate-800">$1,250.00</td>
+                                        <td class="py-4 px-4 text-slate-500">Sep 16, 2026</td>
+                                        <td class="py-4 px-4 text-center">
+                                            <button class="text-slate-400 hover:text-slate-600 p-1 rounded-lg"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                        </td>
+                                    </tr>
+                                </th:block>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Paginación -->
+                    <div class="px-6 py-4 border-t border-slate-200 flex items-center justify-between text-sm text-slate-500">
+                        <span>Showing 1 to 3 of 50 entries</span>
+                        <div class="flex items-center gap-2">
+                            <button class="px-3 py-1 border border-slate-200 rounded-lg hover:bg-slate-50">Previous</button>
+                            <button class="px-3 py-1 bg-indigo-600 text-white rounded-lg">1</button>
+                            <button class="px-3 py-1 border border-slate-200 rounded-lg hover:bg-slate-50">2</button>
+                            <button class="px-3 py-1 border border-slate-200 rounded-lg hover:bg-slate-50">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- 3. PANEL LATERAL DERECHO (Detalle de Orden Seleccionada) -->
+        <aside class="w-80 bg-white border-l border-slate-200 flex flex-col justify-between hidden xl:flex">
+            <div>
+                <!-- Encabezado del detalle -->
+                <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-lg">Order #390561</h2>
+                        <span class="text-xs text-slate-400">Sep 18, 2026, 12:45 PM</span>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-600 border-emerald-200">Paid</span>
+                </div>
+
+                <!-- Información del cliente -->
+                <div class="p-6 border-b border-slate-200">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Customer Details</h3>
+                    <div class="flex items-center gap-4 mb-4">
+                        <img class="w-12 h-12 rounded-full object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces" alt="James Miller">
+                        <div>
+                            <h4 class="font-bold text-slate-800">James Miller</h4>
+                            <span class="text-xs text-slate-500">james.miller@example.com</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-semibold transition-colors">
+                            <i class="fa-solid fa-message mr-1"></i> Message
+                        </button>
+                        <button class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-lg text-xs font-semibold transition-colors">
+                            <i class="fa-solid fa-phone mr-1"></i> Call
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de ítems de la orden -->
+                <div class="p-6">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-4">Order Items (2)</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&h=100&fit=crop" class="w-10 h-10 rounded-lg object-cover bg-slate-100" alt="Product">
+                                <div>
+                                    <h5 class="text-sm font-semibold text-slate-800">Minimal Watch</h5>
+                                    <span class="text-xs text-slate-400">Qty: 1</span>
+                                </div>
+                            </div>
+                            <span class="text-sm font-semibold text-slate-700">$450.00</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop" class="w-10 h-10 rounded-lg object-cover bg-slate-100" alt="Product">
+                                <div>
+                                    <h5 class="text-sm font-semibold text-slate-800">Wireless Headphones</h5>
+                                    <span class="text-xs text-slate-400">Qty: 1</span>
+                                </div>
+                            </div>
+                            <span class="text-sm font-semibold text-slate-700">$330.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen y botones inferiores -->
+            <div class="p-6 border-t border-slate-200 bg-slate-50/50">
+                <div class="space-y-2 mb-4 text-sm">
+                    <div class="flex justify-between text-slate-500">
+                        <span>Subtotal</span>
+                        <span>$780.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-500">
+                        <span>Shipping</span>
+                        <span>$0.00</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-slate-800 text-base pt-2 border-t border-slate-200">
+                        <span>Total</span>
+                        <span>$780.00</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-lg text-sm font-semibold transition-colors shadow-sm">
+                        Track Order
+                    </button>
+                    <button class="px-4 py-2.5 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-sm font-semibold transition-colors">
+                        Refund
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+</body>
+</html>
+

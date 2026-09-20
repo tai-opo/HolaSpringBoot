@@ -7,7 +7,7 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "registros")
+@Table(name = "Customers")
 public class Registro {
 
     @Id
@@ -15,7 +15,9 @@ public class Registro {
     private Long id;
 
     private String nombre;
-
+    private String email;
+    private String avatar;
+    
     public Registro() {
     }
 
@@ -37,5 +39,20 @@ public class Registro {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+        public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
