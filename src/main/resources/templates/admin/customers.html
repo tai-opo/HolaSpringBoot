@@ -1,21 +1,13 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html layout:decorate="~{layout/base}" th:with="activeMenu='customers'" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ProfitPulse - Customers</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-slate-100 font-sans antialiased">
-
-    <div class="flex h-screen overflow-hidden">
+<body>
+    <div layout:fragment="content">
+<div class="flex h-screen overflow-hidden">
 
         <!-- 1. SIDEBAR IZQUIERDO -->
-        <!-- 🚀 AQUÍ LLAMAS AL SIDEBAR DINÁMICAMENTE -->
-        <!-- Le indicamos que la página activa actual es 'orders' -->
         <div th:replace="admin/fragments/sidebar :: sidebar('customers')"></div>
 
         <!-- 2. PANEL CENTRAL (Contenido Principal) -->
@@ -23,7 +15,7 @@
             
             <!-- Header superior -->
             <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between">
-                <h1 class="text-2xl font-bold text-slate-800">Customers</h1>
+                <h1 class="text-2xl font-bold text-slate-800">Clientes</h1>
                 <div class="flex items-center gap-4">
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3">
@@ -55,7 +47,8 @@
                         </select>
                     </div>
                     <div>
-                        <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm">
+                        <!-- 🚀 1. Añadido id="openModalBtn" al botón -->
+                        <button id="openModalBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm">
                             <i class="fa-solid fa-plus mr-2"></i> Add Customer
                         </button>
                     </div>
@@ -70,13 +63,13 @@
                                     <th class="py-3 px-4 w-10 text-center"><input type="checkbox" class="rounded border-slate-300"></th>
                                     <th class="py-3 px-4">ID</th>
                                     <th class="py-3 px-4">Customer</th>
+                                    <th class="py-3 px-4">Apellidos</th>
                                     <th class="py-3 px-4">Email</th>
                                     <th class="py-3 px-4">Status</th>
                                     <th class="py-3 px-4 text-center">Actions</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200 text-sm text-slate-600">
-                                <!-- Iteración con Thymeleaf desde la tabla customers -->
                                 <tr th:each="customer : ${customers}" class="hover:bg-slate-50/80 transition-colors">
                                     <td class="py-4 px-4 text-center"><input type="checkbox" class="rounded border-slate-300"></td>
                                     <td class="py-4 px-4 font-semibold text-slate-800" th:text="${customer.id}">#1</td>
@@ -84,6 +77,7 @@
                                         <img class="w-8 h-8 rounded-full object-cover" th:src="${customer.avatar != null && customer.avatar != '' ? customer.avatar : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces'}" alt="Customer">
                                         <span class="font-medium text-slate-700" th:text="${customer.nombre}">James Miller</span>
                                     </td>
+                                    <td class="py-4 px-4 text-slate-500" th:text="${customer.apellidos}">Apellidos</td>
                                     <td class="py-4 px-4 text-slate-500" th:text="${customer.email}">james@example.com</td>
                                     <td class="py-4 px-4">
                                         <span class="px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-600 border-emerald-200 inline-block">Active</span>
@@ -94,9 +88,8 @@
                                         </button>
                                     </td>
                                 </tr>
-                                <!-- Fallback si la lista está vacía -->
                                 <tr th:if="${#lists.isEmpty(customers)}">
-                                    <td colspan="6" class="py-8 text-center text-slate-400">No customers found.</td>
+                                    <td colspan="7" class="py-8 text-center text-slate-400">No customers found.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -114,8 +107,10 @@
 
             </div>
         </main>
+
         <!-- Modal o Panel Lateral de "Add Customer" -->
-        <div id="addCustomerModal" class="fixed inset-0 z-50 overflow-hidden bg-slate-900/50 backdrop-blur-sm flex justify-end">
+        <!-- 🚀 2. Añadido "hidden" por defecto y el id="addCustomerModal" -->
+        <div id="addCustomerModal" class="hidden fixed inset-0 z-50 overflow-hidden bg-slate-900/50 backdrop-blur-sm justify-end">
             
             <!-- Contenedor deslizante derecho -->
             <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between p-6 overflow-y-auto">
@@ -124,16 +119,24 @@
                 <div>
                     <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                         <h2 class="text-xl font-bold text-slate-800">Add New Customer</h2>
-                        <button type="button" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                        <!-- 🚀 3. Añadido id="closeModalBtn" a la "X" -->
+                        <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
                     </div>
 
                     <!-- Cuerpo del Formulario con Thymeleaf -->
-                    <form action="#" th:action="@{/customers/save}" th:object="${customer}" method="post" class="space-y-5 mt-6">
+                    <form action="#" th:action="@{/admin/customers/save}" th:object="${customer}" method="post" class="space-y-5 mt-6">
                         
                         <!-- Nombre -->
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
-                            <input type="text" th:field="* {name}" placeholder="Ej. Javier Ventura" 
+                            <input type="text" th:field="*{nombre}" placeholder="Ej. Javier Ventura" 
+                                class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+
+                        <!-- Apellidos -->
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Apellidos</label>
+                            <input type="text" th:field="*{apellidos}" placeholder="Ej. García" 
                                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                         </div>
 
@@ -144,18 +147,19 @@
                                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                         </div>
 
-                        <!-- Status -->
+                        <!-- Status --d>
                         <div>
                             <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
-                            <select th:field="*{status}" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <!--select th:field="*{status}" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                                 <option value="Active">Active</option>
                                 <option value="Inactive">Inactive</option>
-                            </select>
+                            </select-->
                         </div>
 
                         <!-- Sección de Botones de Acción -->
                         <div class="pt-6 border-t border-slate-100 flex items-center justify-end space-x-3">
-                            <button type="button" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
+                            <!-- 🚀 4. Añadido id="cancelModalBtn" al botón de cancelar -->
+                            <button type="button" id="cancelModalBtn" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors">
                                 Cancel
                             </button>
                             <button type="submit" class="px-5 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">
@@ -175,5 +179,35 @@
         </div>
     </div>
 
+    <!-- 🚀 Script JavaScript para manejar la apertura y cierre del modal -->
+    <script>
+        const modal = document.getElementById('addCustomerModal');
+        const openBtn = document.getElementById('openModalBtn');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const cancelBtn = document.getElementById('cancelModalBtn');
+
+        // Función para abrir
+        openBtn.addEventListener('click', () => {
+            console.log("Click Add Customer");
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        // Función para cerrar (con la X o Cancelar)
+        function closeModal() {
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+
+        // Opcional: Cerrar si hacen clic fuera del panel blanco (en el fondo oscuro)
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    </div>
 </body>
 </html>

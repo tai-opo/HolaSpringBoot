@@ -4,54 +4,50 @@
     <aside th:fragment="sidebar(activeMenu)" class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between hidden md:flex">
         <div>
             <!-- Logo -->
-            <div class="flex items-center gap-3 px-6 py-6 text-white font-bold text-xl tracking-wide">
-                <div class="bg-indigo-600 p-2 rounded-lg text-white">
-                    <i class="fa-solid fa-chart-line"></i>
+            <div class="flex items-center justify-between px-6 py-6 text-white font-bold text-xl tracking-wide">
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-600 p-2 rounded-lg text-white">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <span class="sidebar-text">ProfitPulse</span>
                 </div>
-                <span>ProfitPulse</span>
+                <button id="sidebar-toggle" type="button" class="text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
             </div>
 
             <!-- Menú de navegación -->
             <nav class="mt-4 px-4 space-y-1">
                 <a th:href="@{/admin/dashboard}" 
                    th:class="${activeMenu == 'dashboard'} ? 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition-colors' : 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors'">
-                    <i class="fa-solid fa-house w-5" th:classappend="${activeMenu == 'dashboard'} ? 'text-indigo-600' : ''"></i> Dashboard
-                </a>
+                    <i class="fa-solid fa-house w-5" th:classappend="${activeMenu == 'dashboard'} ? 'text-indigo-600' : ''"></i> <span class="sidebar-text">Dashboard</span></a>
                 <a th:href="@{/admin/customers}" 
                    th:class="${activeMenu == 'customers'} ? 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition-colors' : 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors'">
-                    <i class="fa-solid fa-users w-5" th:classappend="${activeMenu == 'customers'} ? 'text-indigo-600' : ''"></i> Customers
-                </a>
+                    <i class="fa-solid fa-users w-5" th:classappend="${activeMenu == 'customers'} ? 'text-indigo-600' : ''"></i> <span class="sidebar-text">Customers</span></a>
                 <a th:href="@{/admin/orders}" 
                    th:class="${activeMenu == 'orders'} ? 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition-colors' : 'flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors'">
-                    <i class="fa-solid fa-cart-shopping w-5" th:classappend="${activeMenu == 'orders'} ? 'text-indigo-600' : ''"></i> Orders
-                </a>
+                    <i class="fa-solid fa-cart-shopping w-5" th:classappend="${activeMenu == 'orders'} ? 'text-indigo-600' : ''"></i> <span class="sidebar-text">Orders</span></a>
                 <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                    <i class="fa-solid fa-wallet w-5"></i> Payments
-                </a>
+                    <i class="fa-solid fa-wallet w-5"></i> <span class="sidebar-text">Payments</span></a>
                 <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                    <i class="fa-solid fa-file-invoice-dollar w-5"></i> Reports
-                </a>
+                    <i class="fa-solid fa-file-invoice-dollar w-5"></i> <span class="sidebar-text">Reports</span></a>
                 <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                    <i class="fa-solid fa-chart-pie w-5"></i> Statistic
-                </a>
+                    <i class="fa-solid fa-chart-pie w-5"></i> <span class="sidebar-text">Statistic</span></a>
                 <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                    <i class="fa-solid fa-bell w-5"></i> Notification
-                </a>
+                    <i class="fa-solid fa-bell w-5"></i> <span class="sidebar-text">Notification</span></a>
                 <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                    <i class="fa-solid fa-circle-question w-5"></i> Help
-                </a>
+                    <i class="fa-solid fa-circle-question w-5"></i> <span class="sidebar-text">Help</span></a>
                 <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800 hover:text-white transition-colors">
-                    <i class="fa-solid fa-gear w-5"></i> Settings
-                </a>
+                    <i class="fa-solid fa-gear w-5"></i> <span class="sidebar-text">Settings</span></a>
             </nav>
         </div>
 
         <!-- Botón inferior de Log out -->
         <div class="p-4 border-t border-slate-800">
-            <a href="#" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-500/10 transition-colors">
-                <i class="fa-solid fa-right-from-bracket w-5"></i> Log out
-            </a>
+            <a th:href="@{/logout}" class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-500/10 transition-colors">
+                <i class="fa-solid fa-right-from-bracket w-5"></i> <span class="sidebar-text">Log out</span></a>
         </div>
     </aside>
+
 </body>
 </html>

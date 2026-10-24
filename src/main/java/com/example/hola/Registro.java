@@ -17,6 +17,7 @@ public class Registro {
     private String nombre;
     private String email;
     private String avatar;
+    private String apellidos;
     
     public Registro() {
     }
@@ -54,5 +55,13 @@ public class Registro {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getApellidos() {
+        return apellidos;
+    }
+
+    public void setApellidos(String apellidos) {
+        this.apellidos = apellidos;
     }
 }

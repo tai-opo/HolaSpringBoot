@@ -28,6 +28,7 @@
                 <th>ID</th>
                 <th>Avatar</th>
                 <th>Nombre</th>
+                <th>Apellidos</th>
                 <th>Email</th>
             </tr>
         </thead>
@@ -38,10 +39,11 @@
                     <img th:src="${reg.avatar}" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" class="w-8 h-8 rounded-full object-cover" alt="Avatar">
                 </td>
                 <td th:text="${reg.nombre}">Ejemplo</td>
+                <td th:text="${reg.apellidos}">Apellidos</td>
                 <td th:text="${reg.email}">correo@example.com</td>
             </tr>
             <tr th:if="${#lists.isEmpty(registros)}">
-                <td colspan="4" style="text-align: center;">No hay registros disponibles.</td>
+                <td colspan="5" style="text-align: center;">No hay registros disponibles.</td>
             </tr>
         </tbody>
     </table>
@@ -55,6 +57,10 @@
         <div>
             <label for="email">Email:</label><br>
             <input type="text" id="email" th:field="*{email}" required />
+        </div>
+        <div>
+            <label for="apellidos">Apellidos:</label><br>
+            <input type="text" id="apellidos" th:field="*{apellidos}" />
         </div>
         <div>
             <label for="avatar">Avatar URL:</label><br>
