@@ -1,4 +1,7 @@
 /target/
+frontend/node_modules/
+frontend/dist/
+src/main/resources/static/assets/
 .DS_Store
 .mvn/
 .idea/
