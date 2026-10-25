@@ -1,42 +1,61 @@
-import { useState, useEffect } from 'react'
-import './App.css'
+import { useState } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import Navbar from './Navbar'
+import Customers from './Customers'
+import Orders from './Orders'
 
-function App() {
-  const [token, setToken] = useState(localStorage.getItem('token') || '')
+function Login() {
   const [user, setUser] = useState('')
-  const [customers, setCustomers] = useState([])
-
+  const [password, setPassword] = useState('')
+  const navigate = useNavigate()
   const login = async () => {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: user }),
+      body: JSON.stringify({ username: user, password }),
     })
+    if (!res.ok) return
     const data = await res.json()
     localStorage.setItem('token', data.token)
-    setToken(data.token)
+    navigate('/customers')
   }
-
-  useEffect(() => {
-    if (!token) return
-    fetch('/api/customers', { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => r.json()).then(setCustomers)
-  }, [token])
-
-  if (!token) {
-    return (
-      <div className="p-8">
-        <input className="border p-2" value={user} onChange={e => setUser(e.target.value)} placeholder="username" />
-        <button className="ml-2 bg-blue-500 text-white px-4 py-2" onClick={login}>Login</button>
-      </div>
-    )
-  }
-
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">Customers</h1>
-      <ul>{customers.map(c => <li key={c.id}>{c.nombre} {c.apellidos} - {c.email}</li>)}</ul>
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="flex flex-col gap-2 w-64">
+      <input className="border p-2" value={user} onChange={e => setUser(e.target.value)} placeholder="username" />
+      <input className="border p-2" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="password" />
+      <button className="bg-blue-500 text-white px-4 py-2" onClick={login}>Login</button>
+      </div>
     </div>
+  )
+}
+
+function Protected({ children }) {
+  const token = localStorage.getItem('token')
+  if (!token) return <Navigate to="/login" />
+  return children
+}
+
+function Layout() {
+  const location = useLocation()
+  return (
+    <>
+      {location.pathname !== '/login' && <Navbar />}
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/customers" element={<Protected><Customers /></Protected>} />
+        <Route path="/orders" element={<Protected><Orders /></Protected>} />
+        <Route path="*" element={<Navigate to="/customers" />} />
+      </Routes>
+    </>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Layout />
+    </BrowserRouter>
   )
 }
 

@@ -10,7 +10,7 @@ import java.util.Date;
 
 @Component
 public class JwtUtil {
-    private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+    private final Key key = Keys.hmacShaKeyFor("mi-secreto-super-seguro-para-jwt-hola-app".getBytes());
     private final long expiration = 86400000L;
 
     public String generateToken(String username) {

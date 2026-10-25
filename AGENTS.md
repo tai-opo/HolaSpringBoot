@@ -80,3 +80,10 @@ mvn compile                      # Compilar rápido sin empaquetar
 - El `docker-compose.yml` monta el jar compilado desde `target/`, así que hay que correr `mvn package` antes de `docker compose up app` y recrear el contenedor (`up -d --force-recreate app`), porque `restart` no recoge el jar nuevo.
 - Al modificar templates Thymeleaf no hace falta reiniciar (caché desactivada); al modificar Java, devtools hace restart automático.
 - Cambios en entidades (`Registro`, `PruebaConexion`) se aplican al schema con `ddl-auto=update` — cuidado en producción, puede alterar tablas.
+
+## 6. Frontend (React + Vite)
+- Carpeta `frontend/` (hermana de `src/`), Vite + React + Tailwind + React Router.
+- Dev: `cd frontend && npm install && npm run dev` (puerto 5173, proxy `/api` → `http://localhost:8080`).
+- Build prod: `cd frontend && npm ci && npm run build && rm -rf ../src/main/resources/static/* && cp -r dist/* ../src/main/resources/static/` luego `mvn clean package -DskipTests`.
+- API REST bajo `/api/*` (controllers `@RestController`), protegida con JWT (`/api/auth/login`, Bearer token).
+- Thymeleaf sigue funcionando en sus rutas actuales; React consume `/api/*`.

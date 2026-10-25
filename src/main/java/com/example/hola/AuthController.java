@@ -1,7 +1,9 @@
 package com.example.hola;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Map;
 
@@ -11,9 +13,19 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @PostMapping("/login")
     public Map<String, String> login(@RequestBody Map<String, String> body) {
         String username = body.get("username");
+        String password = body.get("password");
+        User user = userRepository.findAll().stream()
+                .filter(u -> u.getUsername().equals(username))
+                .findFirst().orElse(null);
+        if (user == null || !user.getPassword().equals(password)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
+        }
         return Map.of("token", jwtUtil.generateToken(username));
     }
 }
