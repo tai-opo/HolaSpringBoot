@@ -25,7 +25,14 @@ function Login() {
       <input className="border p-2" value={user} onChange={e => setUser(e.target.value)} placeholder="username" />
       <input className="border p-2" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="password" />
       <button className="bg-blue-500 text-white px-4 py-2" onClick={login}>Login</button>
-      </div>
+      <button className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded" onClick={async () => {
+        const res = await fetch('https://localhost:8443/api/auth/cert', { credentials: 'include' })
+        if (!res.ok) return
+        const data = await res.json()
+        localStorage.setItem('token', data.token)
+        navigate('/customers')
+      }}>Login con certificado</button>
+    </div>
     </div>
   )
 }

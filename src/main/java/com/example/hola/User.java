@@ -25,6 +25,10 @@ public class User {
 
     private LocalDate createdAt;
 
+    private String dni;
+
+    private String certSerial;
+
     public User() {
     }
 
@@ -74,5 +78,21 @@ public class User {
 
     public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getDni() {
+        return dni;
+    }
+
+    public void setDni(String dni) {
+        this.dni = dni;
+    }
+
+    public String getCertSerial() {
+        return certSerial;
+    }
+
+    public void setCertSerial(String certSerial) {
+        this.certSerial = certSerial;
     }
 }
