@@ -55,6 +55,8 @@ No existe `src/test` (cero tests actualmente).
 ```bash
 # Desarrollo local con hot reload (puerto 8080 libre: docker compose stop app)
 set -a; source .env; set +a      # carga credenciales de .env (URL apunta a postgres_db, solo válida en Docker)
+
+Para el arranque local y la configuración del .env, consulta la sección correspondiente del README.md
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/mi_base_datos  # override para correr en nativo
 mvn spring-boot:run              # HTML: cambios visibles al guardar + refrescar navegador (thymeleaf.cache=false)
 mvn compile                      # (en OTRA terminal) tras editar .java; devtools reinicia la app solo (~5-15s)
