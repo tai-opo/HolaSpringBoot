@@ -25,7 +25,10 @@ public class SecurityConfig {
                 "https://172.16.5.185:5173",
                 "https://localhost:5174",
                 "https://127.0.0.1:5174",
-                "https://172.16.5.185:5174"
+                "https://172.16.5.185:5174",
+                "https://localhost:8443",
+                "https://127.0.0.1:8443",
+                "https://172.16.5.185:8443"
         ));
         configuration.setAllowedMethods(java.util.Arrays.asList("GET", "POST", "OPTIONS"));
         configuration.setAllowedHeaders(java.util.Arrays.asList("*"));

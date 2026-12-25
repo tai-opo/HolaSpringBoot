@@ -10,6 +10,7 @@
     <div class="w-full max-w-md bg-white rounded-xl shadow-sm border border-slate-200 p-8">
         <h1 class="text-2xl font-bold text-slate-800 mb-6 text-center">Login</h1>
         <div th:if="${param.error}" class="mb-4 text-sm text-red-600">Usuario o contraseña incorrectos.</div>
+        <div th:if="${param.certError}" th:text="${param.certError}" class="mb-4 text-sm text-red-600"></div>
         <form th:action="@{/login}" method="post" class="space-y-5">
             <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Usuario o email</label>
@@ -25,6 +26,16 @@
                 Entrar
             </button>
         </form>
+        <div class="my-5 flex items-center gap-3">
+            <div class="h-px flex-1 bg-slate-200"></div>
+            <span class="text-xs uppercase tracking-wider text-slate-400">o</span>
+            <div class="h-px flex-1 bg-slate-200"></div>
+        </div>
+        <button type="button"
+                onclick="window.location.href='https://' + window.location.hostname + ':8444/login/cert'"
+                class="block w-full text-center bg-emerald-600 text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-emerald-700 transition-colors shadow-sm">
+            Entrar con certificado digital
+        </button>
     </div>
 </body>
 </html>

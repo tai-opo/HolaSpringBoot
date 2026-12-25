@@ -13,7 +13,7 @@ export default defineConfig({
     strictPort: true,
     https: true,
     proxy: {
-      '/api': { target: 'https://localhost:8443',
+      '/api': { target: 'https://127.0.0.1:8443',
         secure: false,
         changeOrigin: true },
     },

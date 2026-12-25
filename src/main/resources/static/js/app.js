@@ -7,8 +7,17 @@ document.addEventListener('click', function (event) {
             var collapsed = aside.classList.toggle('sidebar-collapsed');
             aside.style.width = collapsed ? '5rem' : '';
             aside.querySelectorAll('.sidebar-text').forEach(function (element) {
-                element.classList.toggle('hidden');
+                element.classList.toggle('hidden', collapsed);
             });
+            var logo = aside.querySelector('#sidebar-logo');
+            if (logo) {
+                logo.classList.toggle('hidden', collapsed);
+            }
+            var header = aside.querySelector('#sidebar-header');
+            if (header) {
+                header.classList.toggle('justify-between', !collapsed);
+                header.classList.toggle('justify-center', collapsed);
+            }
         }
         return;
     }

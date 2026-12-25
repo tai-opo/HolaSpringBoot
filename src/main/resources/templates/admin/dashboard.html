@@ -25,7 +25,8 @@
                     </div>
                     <div class="flex items-center gap-3 border-l pl-4 border-slate-200">
                         <img class="w-9 h-9 rounded-full object-cover" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=faces" alt="Admin Avatar">
-                        <span class="text-sm font-semibold text-slate-700 hidden sm:inline">Admin User</span>
+                        <span class="text-sm font-semibold text-slate-700 hidden sm:inline"
+                              th:text="${session.currentUser != null ? ((session.currentUser.nombre != null or session.currentUser.apellidos != null) ? #strings.trim((session.currentUser.nombre ?: '') + ' ' + (session.currentUser.apellidos ?: '')) : session.currentUser.username) : 'Admin User'}">Admin User</span>
                     </div>
                 </div>
             </header>
