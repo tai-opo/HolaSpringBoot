@@ -1,7 +1,10 @@
 package com.example.hola;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -30,6 +33,10 @@ public class CustomerRestController {
 
     @DeleteMapping("/customers/{id}")
     public void delete(@PathVariable Long id) {
-        repository.deleteById(id);
+        try {
+            repository.deleteById(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede eliminar un cliente con pedidos asociados");
+        }
     }
 }

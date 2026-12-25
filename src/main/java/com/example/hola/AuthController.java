@@ -24,13 +24,14 @@ public class AuthController {
     public Map<String, String> login(@RequestBody Map<String, String> body) {
         String username = body.get("username");
         String password = body.get("password");
-        User user = userRepository.findAll().stream()
-                .filter(u -> u.getUsername().equals(username))
-                .findFirst().orElse(null);
-        if (user == null || !user.getPassword().equals(password)) {
+        if (username == null || password == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
         }
-        return Map.of("token", jwtUtil.generateToken(username));
+        User user = userRepository.findByUsernameOrEmail(username, username).orElse(null);
+        if (user == null || !password.equals(user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
+        }
+        return Map.of("token", jwtUtil.generateToken(user.getUsername()));
     }
 
     @GetMapping("/cert")

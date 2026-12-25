@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const empty = { nombre: '', apellidos: '', email: '', avatar: '' }
 
@@ -6,33 +7,53 @@ export default function Customers() {
   const [customers, setCustomers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(empty)
+  const navigate = useNavigate()
   const token = localStorage.getItem('token')
 
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
 
-  const load = () => {
-    setLoading(true)
+  const handleAuthError = useCallback((res) => {
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem('token')
+      navigate('/login')
+      return true
+    }
+    return false
+  }, [navigate])
+
+  useEffect(() => {
+    let active = true
     fetch('/api/customers', { headers: { Authorization: `Bearer ${token}` } })
-      .then(r => { if (!r.ok) throw new Error('Error al cargar'); return r.json() })
-      .then(setCustomers).catch(e => setError(e.message))
-      .finally(() => setLoading(false))
-  }
+      .then(r => {
+        if (handleAuthError(r)) return null
+        if (!r.ok) throw new Error('Error al cargar clientes')
+        return r.json()
+      })
+      .then(data => { if (active && data) setCustomers(data) })
+      .catch(e => { if (active) setError(e.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [token, handleAuthError])
 
-  useEffect(load, [token])
-
-  const openCreate = () => { setEditing(null); setForm(empty); setModalOpen(true) }
-  const openEdit = (c) => { setEditing(c); setForm({ nombre: c.nombre || '', apellidos: c.apellidos || '', email: c.email || '', avatar: c.avatar || '' }); setModalOpen(true) }
+  const openCreate = () => { setEditing(null); setForm(empty); setActionError(null); setModalOpen(true) }
+  const openEdit = (c) => { setEditing(c); setForm({ nombre: c.nombre || '', apellidos: c.apellidos || '', email: c.email || '', avatar: c.avatar || '' }); setActionError(null); setModalOpen(true) }
 
   const save = async (e) => {
     e.preventDefault()
+    setActionError(null)
     const url = editing ? `/api/customers/${editing.id}` : '/api/customers'
     const method = editing ? 'PUT' : 'POST'
     const res = await fetch(url, { method, headers, body: JSON.stringify(form) })
-    if (!res.ok) return
+    if (handleAuthError(res)) return
+    if (!res.ok) {
+      setActionError('No se pudo guardar el cliente')
+      return
+    }
     const saved = await res.json()
     setCustomers(prev => editing ? prev.map(c => c.id === saved.id ? saved : c) : [...prev, saved])
     setModalOpen(false)
@@ -40,8 +61,14 @@ export default function Customers() {
 
   const remove = async (id) => {
     if (!confirm('¿Eliminar cliente?')) return
+    setActionError(null)
     const res = await fetch(`/api/customers/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
-    if (res.ok) setCustomers(prev => prev.filter(c => c.id !== id))
+    if (handleAuthError(res)) return
+    if (!res.ok) {
+      setActionError(res.status === 409 ? 'No se puede eliminar un cliente con pedidos asociados' : 'No se pudo eliminar el cliente')
+      return
+    }
+    setCustomers(prev => prev.filter(c => c.id !== id))
   }
 
   const filtered = customers.filter(c =>
@@ -63,6 +90,12 @@ export default function Customers() {
           <button className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded" onClick={openCreate}>+ Nuevo Cliente</button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="mb-4 p-3 rounded border border-red-500/40 bg-red-500/10 text-red-300 text-sm">
+          {actionError}
+        </div>
+      )}
 
       <div className="overflow-x-auto rounded border border-slate-800">
         <table className="w-full text-left">

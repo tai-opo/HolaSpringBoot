@@ -1,13 +1,22 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 
-const empty = { customer: null, status: '', total: '', date: '' }
+const empty = { customer: null, status: 'Pending', total: '', date: '' }
 const PER_PAGE = 5
 
-const statusBadge = (status) => {
+const statusKey = (status) => {
   const s = (status || '').toLowerCase()
-  if (s.includes('paid') || s.includes('pag')) return { cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30', icon: '✓', label: status }
-  if (s.includes('deliver') || s.includes('entreg')) return { cls: 'bg-blue-500/20 text-blue-300 border-blue-500/30', icon: '🚚', label: status }
-  if (s.includes('pend')) return { cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30', icon: '⏱', label: status }
+  if (s.includes('paid') || s.includes('pag')) return 'paid'
+  if (s.includes('deliver') || s.includes('entreg')) return 'delivered'
+  if (s.includes('pend')) return 'pending'
+  return 'other'
+}
+
+const statusBadge = (status) => {
+  const key = statusKey(status)
+  if (key === 'paid') return { cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30', icon: '✓', label: status }
+  if (key === 'delivered') return { cls: 'bg-blue-500/20 text-blue-300 border-blue-500/30', icon: '🚚', label: status }
+  if (key === 'pending') return { cls: 'bg-amber-500/20 text-amber-300 border-amber-500/30', icon: '⏱', label: status }
   return { cls: 'bg-slate-500/20 text-slate-300 border-slate-500/30', icon: '•', label: status }
 }
 
@@ -16,6 +25,7 @@ export default function Orders() {
   const [customers, setCustomers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [actionError, setActionError] = useState(null)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [dateFilter, setDateFilter] = useState('')
@@ -23,26 +33,46 @@ export default function Orders() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(empty)
+  const navigate = useNavigate()
   const token = localStorage.getItem('token')
   const auth = { Authorization: `Bearer ${token}` }
   const jsonHeaders = { ...auth, 'Content-Type': 'application/json' }
 
-  const load = () => {
-    setLoading(true)
-    Promise.all([
-      fetch('/api/orders', { headers: auth }).then(r => r.json()),
-      fetch('/api/customers', { headers: auth }).then(r => r.json()),
-    ]).then(([o, c]) => { setOrders(o); setCustomers(c) })
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false))
-  }
+  const handleAuthError = useCallback((res) => {
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem('token')
+      navigate('/login')
+      return true
+    }
+    return false
+  }, [navigate])
 
-  useEffect(load, [token])
+  useEffect(() => {
+    let active = true
+    const reqHeaders = { Authorization: `Bearer ${token}` }
+    Promise.all([
+      fetch('/api/orders', { headers: reqHeaders }),
+      fetch('/api/customers', { headers: reqHeaders }),
+    ])
+      .then(async ([ro, rc]) => {
+        if (handleAuthError(ro) || handleAuthError(rc)) return null
+        if (!ro.ok || !rc.ok) throw new Error('Error al cargar pedidos')
+        return [await ro.json(), await rc.json()]
+      })
+      .then(res => {
+        if (!active || !res) return
+        setOrders(res[0])
+        setCustomers(res[1])
+      })
+      .catch(e => { if (active) setError(e.message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [token, handleAuthError])
 
   const filtered = useMemo(() => orders.filter(o => {
     const q = search.toLowerCase()
     const matchSearch = (o.customer?.nombre || '').toLowerCase().includes(q) || (o.status || '').toLowerCase().includes(q)
-    const matchStatus = !statusFilter || (o.status || '').toLowerCase().includes(statusFilter.toLowerCase())
+    const matchStatus = !statusFilter || statusKey(o.status) === statusFilter
     const matchDate = !dateFilter || (o.date || '').startsWith(dateFilter)
     return matchSearch && matchStatus && matchDate
   }), [orders, search, statusFilter, dateFilter])
@@ -53,20 +83,26 @@ export default function Orders() {
   const from = filtered.length === 0 ? 0 : (currentPage - 1) * PER_PAGE + 1
   const to = Math.min(currentPage * PER_PAGE, filtered.length)
 
-  const openCreate = () => { setEditing(null); setForm(empty); setModalOpen(true) }
+  const openCreate = () => { setEditing(null); setForm(empty); setActionError(null); setModalOpen(true) }
   const openEdit = (o) => {
     setEditing(o)
-    setForm({ customer: o.customer ? { id: o.customer.id } : null, status: o.status || '', total: o.total || '', date: o.date || '' })
+    setActionError(null)
+    setForm({ customer: o.customer ? { id: o.customer.id } : null, status: o.status || 'Pending', total: o.total || '', date: o.date || '' })
     setModalOpen(true)
   }
 
   const save = async (e) => {
     e.preventDefault()
+    setActionError(null)
     const body = { ...form, customer: form.customer ? { id: form.customer.id } : null }
     const url = editing ? `/api/orders/${editing.id}` : '/api/orders'
     const method = editing ? 'PUT' : 'POST'
     const res = await fetch(url, { method, headers: jsonHeaders, body: JSON.stringify(body) })
-    if (!res.ok) return
+    if (handleAuthError(res)) return
+    if (!res.ok) {
+      setActionError('No se pudo guardar el pedido')
+      return
+    }
     const saved = await res.json()
     const cust = customers.find(c => c.id === (form.customer?.id))
     if (cust) saved.customer = cust
@@ -76,8 +112,14 @@ export default function Orders() {
 
   const remove = async (id) => {
     if (!confirm('¿Eliminar pedido?')) return
+    setActionError(null)
     const res = await fetch(`/api/orders/${id}`, { method: 'DELETE', headers: auth })
-    if (res.ok) setOrders(prev => prev.filter(o => o.id !== id))
+    if (handleAuthError(res)) return
+    if (!res.ok) {
+      setActionError('No se pudo eliminar el pedido')
+      return
+    }
+    setOrders(prev => prev.filter(o => o.id !== id))
   }
 
   if (loading) return <div className="p-8 text-slate-300">Cargando...</div>
@@ -89,6 +131,12 @@ export default function Orders() {
         <h1 className="text-3xl font-bold text-white">Pedidos</h1>
         <p className="text-slate-400 mt-1">Administración general</p>
       </div>
+
+      {actionError && (
+        <div className="p-3 rounded-lg border border-red-500/40 bg-red-500/10 text-red-300 text-sm">
+          {actionError}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
@@ -166,7 +214,14 @@ export default function Orders() {
               <option value="">Seleccionar cliente</option>
               {customers.map(c => <option key={c.id} value={c.id}>{c.nombre} {c.apellidos}</option>)}
             </select>
-            <input className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" placeholder="Estado" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} required />
+            <select className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} required>
+              {form.status && !['Paid', 'Delivered', 'Pending'].includes(form.status) && (
+                <option value={form.status}>{form.status}</option>
+              )}
+              <option value="Pending">Pendiente</option>
+              <option value="Paid">Pagado</option>
+              <option value="Delivered">Entregado</option>
+            </select>
             <input className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" placeholder="Total" type="number" step="0.01" value={form.total} onChange={e => setForm({ ...form, total: e.target.value })} required />
             <input className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white" placeholder="Fecha" type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
             <div className="flex justify-end gap-2">

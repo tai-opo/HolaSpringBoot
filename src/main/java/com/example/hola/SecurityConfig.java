@@ -30,7 +30,7 @@ public class SecurityConfig {
                 "https://127.0.0.1:8443",
                 "https://172.16.5.185:8443"
         ));
-        configuration.setAllowedMethods(java.util.Arrays.asList("GET", "POST", "OPTIONS"));
+        configuration.setAllowedMethods(java.util.Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(java.util.Arrays.asList("*"));
         configuration.setAllowCredentials(true);
 
