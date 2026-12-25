@@ -19,16 +19,13 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(java.util.Arrays.asList(
-                "https://localhost:5173",
-                "https://127.0.0.1:5173",
-                "https://172.16.5.185:5173",
-                "https://localhost:5174",
-                "https://127.0.0.1:5174",
-                "https://172.16.5.185:5174",
-                "https://localhost:8443",
-                "https://127.0.0.1:8443",
-                "https://172.16.5.185:8443"
+        configuration.setAllowedOriginPatterns(java.util.Arrays.asList(
+                "https://localhost:*",
+                "https://127.0.0.1:*",
+                "https://*.local:*",
+                "https://192.168.*.*:*",
+                "https://10.*.*.*:*",
+                "https://172.*.*.*:*"
         ));
         configuration.setAllowedMethods(java.util.Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(java.util.Arrays.asList("*"));
